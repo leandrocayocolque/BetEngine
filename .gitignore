@@ -36,6 +36,7 @@ out/
 
 # Environment variables
 .env
+GEMINI.md
 
 # MacOS files
 .DS_Store
