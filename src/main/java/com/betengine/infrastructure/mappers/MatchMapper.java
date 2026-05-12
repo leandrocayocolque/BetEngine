@@ -11,6 +11,7 @@ public class MatchMapper {
         if (match == null) return null;
         return MatchJpaEntity.builder()
                 .id(match.getId())
+                .externalId(match.getExternalId())
                 .homeTeam(match.getHomeTeam())
                 .awayTeam(match.getAwayTeam())
                 .startTime(match.getStartTime())
@@ -26,6 +27,7 @@ public class MatchMapper {
         if (entity == null) return null;
         return Match.builder()
                 .id(entity.getId())
+                .externalId(entity.getExternalId())
                 .homeTeam(entity.getHomeTeam())
                 .awayTeam(entity.getAwayTeam())
                 .startTime(entity.getStartTime())

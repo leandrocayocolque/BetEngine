@@ -14,6 +14,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class Match {
     private UUID id;
+    private Long externalId;
     private String homeTeam;
     private String awayTeam;
     private LocalDateTime startTime;

@@ -19,3 +19,7 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         jdbc:
           time_zone: UTC
+
+external-api:
+  url: ${EXTERNAL_API_URL:https://v3.football.api-sports.io}
+  key: ${EXTERNAL_API_KEY:NO_KEY_PROVIDED}

@@ -3,20 +3,24 @@ package com.betengine.application.service;
 import com.betengine.domain.model.Match;
 import com.betengine.domain.port.in.CreateMatchUseCase;
 import com.betengine.domain.port.in.GetMatchesUseCase;
+import com.betengine.domain.port.in.SyncMatchesUseCase;
+import com.betengine.domain.port.out.MatchProviderPort;
 import com.betengine.domain.port.out.MatchRepository;
 import com.betengine.domain.service.ValueAnalyzer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class MatchService implements CreateMatchUseCase, GetMatchesUseCase {
+public class MatchService implements CreateMatchUseCase, GetMatchesUseCase, SyncMatchesUseCase {
 
     private final MatchRepository matchRepository;
+    private final MatchProviderPort matchProviderPort;
     private final ValueAnalyzer valueAnalyzer;
 
     @Override
@@ -28,6 +32,30 @@ public class MatchService implements CreateMatchUseCase, GetMatchesUseCase {
         }
         analyzeValue(match);
         return matchRepository.save(match);
+    }
+
+    @Override
+    @Transactional
+    public SyncMatchesUseCase.SyncResult syncMatchesByDate(LocalDate date) {
+        List<Match> externalMatches = matchProviderPort.getMatchesByDate(date);
+        int synced = 0;
+        int skipped = 0;
+
+        for (Match externalMatch : externalMatches) {
+            if (matchRepository.findByExternalId(externalMatch.getExternalId()).isPresent()) {
+                skipped++;
+                continue;
+            }
+            
+            Double odds = matchProviderPort.getHomeWinOddsForMatch(externalMatch.getExternalId());
+            externalMatch.setHomeWinOdds(odds);
+            
+            createMatch(externalMatch);
+            synced++;
+        }
+
+        return new SyncMatchesUseCase.SyncResult(synced, skipped, 
+            String.format("Synchronization completed. Synced: %d, Skipped: %d", synced, skipped));
     }
 
     @Override
