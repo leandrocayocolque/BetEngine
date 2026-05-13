@@ -20,6 +20,8 @@ public class MatchMapper {
                 .drawOdds(match.getDrawOdds())
                 .awayWinOdds(match.getAwayWinOdds())
                 .homeWinProbability(match.getHomeWinProbability())
+                .drawProbability(match.getDrawProbability())
+                .awayWinProbability(match.getAwayWinProbability())
                 .build();
     }
 
@@ -36,6 +38,8 @@ public class MatchMapper {
                 .drawOdds(entity.getDrawOdds())
                 .awayWinOdds(entity.getAwayWinOdds())
                 .homeWinProbability(entity.getHomeWinProbability())
+                .drawProbability(entity.getDrawProbability())
+                .awayWinProbability(entity.getAwayWinProbability())
                 .build();
     }
 }

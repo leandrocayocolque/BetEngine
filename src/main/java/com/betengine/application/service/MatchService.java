@@ -47,8 +47,21 @@ public class MatchService implements CreateMatchUseCase, GetMatchesUseCase, Sync
                 continue;
             }
             
-            Double odds = matchProviderPort.getHomeWinOddsForMatch(externalMatch.getExternalId());
-            externalMatch.setHomeWinOdds(odds);
+            // Enriquecer con cuotas 1X2
+            MatchProviderPort.OddsData odds = matchProviderPort.getOddsForMatch(externalMatch.getExternalId());
+            if (odds != null) {
+                externalMatch.setHomeWinOdds(odds.home());
+                externalMatch.setDrawOdds(odds.draw());
+                externalMatch.setAwayWinOdds(odds.away());
+            }
+
+            // Enriquecer con probabilidades 1X2
+            MatchProviderPort.PredictionsData predictions = matchProviderPort.getPredictionsForMatch(externalMatch.getExternalId());
+            if (predictions != null) {
+                externalMatch.setHomeWinProbability(predictions.home());
+                externalMatch.setDrawProbability(predictions.draw());
+                externalMatch.setAwayWinProbability(predictions.away());
+            }
             
             createMatch(externalMatch);
             synced++;

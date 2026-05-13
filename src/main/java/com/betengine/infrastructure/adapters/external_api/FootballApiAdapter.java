@@ -57,7 +57,7 @@ public class FootballApiAdapter implements MatchProviderPort {
     }
 
     @Override
-    public Double getHomeWinOddsForMatch(Long externalMatchId) {
+    public OddsData getOddsForMatch(Long externalMatchId) {
         try {
             Map<String, Object> response = feignClient.getOdds(apiKey, externalMatchId);
             List<Map<String, Object>> oddsResponse = (List<Map<String, Object>>) response.get("response");
@@ -68,20 +68,21 @@ public class FootballApiAdapter implements MatchProviderPort {
                 
                 if (bookmakers != null) {
                     for (Map<String, Object> bookmaker : bookmakers) {
-                        // Priorizamos Bet365 (ID 8 en API-Football) o cualquiera si no está
-                        String name = (String) bookmaker.get("name");
                         List<Map<String, Object>> bets = (List<Map<String, Object>>) bookmaker.get("bets");
-                        
                         if (bets != null) {
                             for (Map<String, Object> bet : bets) {
                                 if ("Match Winner".equals(bet.get("name"))) {
                                     List<Map<String, Object>> values = (List<Map<String, Object>>) bet.get("values");
                                     if (values != null) {
+                                        Double home = null, draw = null, away = null;
                                         for (Map<String, Object> value : values) {
-                                            if ("Home".equals(value.get("value"))) {
-                                                return Double.parseDouble(value.get("odd").toString());
-                                            }
+                                            String val = value.get("value").toString();
+                                            Double odd = Double.parseDouble(value.get("odd").toString());
+                                            if ("Home".equals(val)) home = odd;
+                                            else if ("Draw".equals(val)) draw = odd;
+                                            else if ("Away".equals(val)) away = odd;
                                         }
+                                        return new OddsData(home, draw, away);
                                     }
                                 }
                             }
@@ -93,6 +94,36 @@ public class FootballApiAdapter implements MatchProviderPort {
             System.err.println("Error fetching odds for fixture " + externalMatchId + ": " + e.getMessage());
         }
         return null;
+    }
+
+    @Override
+    public PredictionsData getPredictionsForMatch(Long externalMatchId) {
+        try {
+            Map<String, Object> response = feignClient.getPredictions(apiKey, externalMatchId);
+            List<Map<String, Object>> predictionsResponse = (List<Map<String, Object>>) response.get("response");
+            
+            if (predictionsResponse != null && !predictionsResponse.isEmpty()) {
+                Map<String, Object> firstResponse = predictionsResponse.get(0);
+                Map<String, Object> predictions = (Map<String, Object>) firstResponse.get("predictions");
+                Map<String, Object> percent = (Map<String, Object>) predictions.get("percent");
+                
+                if (percent != null) {
+                    Double home = parsePercent(percent.get("home"));
+                    Double draw = parsePercent(percent.get("draw"));
+                    Double away = parsePercent(percent.get("away"));
+                    return new PredictionsData(home, draw, away);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error fetching predictions for fixture " + externalMatchId + ": " + e.getMessage());
+        }
+        return null;
+    }
+
+    private Double parsePercent(Object val) {
+        if (val == null) return null;
+        String s = val.toString().replace("%", "");
+        return Double.parseDouble(s) / 100.0;
     }
 
     private Match.MatchStatus mapStatus(String apiStatus) {

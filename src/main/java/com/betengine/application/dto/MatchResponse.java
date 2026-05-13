@@ -23,6 +23,8 @@ public class MatchResponse {
     private Double drawOdds;
     private Double awayWinOdds;
     private Double homeWinProbability;
+    private Double drawProbability;
+    private Double awayWinProbability;
     private Boolean valueDetected;
     private String recommendation;
 }
